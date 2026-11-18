@@ -1,0 +1,23 @@
+schema = 2
+id = "io.github.dasemu.wcag-contrast"
+name = "WCAG contrast"
+version = "0.1.0"
+license = "MIT OR Apache-2.0"
+source = "https://github.com/Dasemu/wcag-contrast"
+summary = "Check the contrast of selected text against what is behind it, with WCAG 2.x AA and AAA results"
+apps = ["figcraft"]
+tags = ["accessibility", "contrast", "wcag"]
+
+[why]
+"document.read:selection" = "Finds out which layers you selected, so it knows which text to check"
+"document.read:document" = "Reads the colours of the selected text and of the layers and page behind it, to measure the contrast. It never changes your document"
+"app.events" = "Updates the result when you change the selection, edit the document or switch pages"
+
+[[contribution]]
+id = "contrast"
+kind = "panel"
+contract = "figcraft.session@1.2"
+label = "WCAG contrast"
+module = "wcag_contrast.wasm"
+files = ["LICENSE-MIT", "LICENSE-APACHE"]
+permissions = ["document.read:selection", "document.read:document", "app.events"]

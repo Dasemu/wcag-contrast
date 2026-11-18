@@ -1,0 +1,22 @@
+[package]
+name = "wcag_contrast"
+version = "0.1.0"
+description = "WCAG contrast checker panel for FigCraft."
+edition = "2024"
+rust-version = "1.90"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Dasemu/wcag-contrast"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+craft-guest = { git = "https://github.com/arnav-hiwarkar/craft-extensions-plugin-beta", branch = "plugin-beta" }
+
+[profile.release]
+opt-level = "s"
+lto = true
+
+# Standalone: not a member of any other workspace.
+[workspace]
