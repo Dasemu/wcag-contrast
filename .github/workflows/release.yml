@@ -1,0 +1,54 @@
+name: Release
+
+# Every bump on main is tagged vX.Y.Z by version.yml; each tag builds the package and
+# publishes it as a release (GitHub Releases or Gitea Releases).
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - name: Install craft-ext
+        run: cargo install --git https://github.com/arnav-hiwarkar/craft-extensions-plugin-beta --branch plugin-beta craft-ext-cli --locked
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME#v}"
+          sed -i "0,/^version = .*/s//version = \"$v\"/" craft-plugin.toml
+          cargo build --locked --release --target wasm32-unknown-unknown
+          cp target/wasm32-unknown-unknown/release/wcag_contrast.wasm .
+          craft-ext check .
+          mkdir -p dist
+          craft-ext pack . --out "dist/wcag-contrast-$GITHUB_REF_NAME.craftplugin"
+
+      - name: Publish release
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          if [ "${GITEA_ACTIONS:-}" = true ]; then
+            api="$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY"
+            id=$(curl -fsS -X POST -H "Authorization: token $TOKEN" -H "Content-Type: application/json" \
+              "$api/releases" -d "{\"tag_name\":\"$tag\",\"name\":\"$tag\"}" | python3 -c 'import sys,json;print(json.load(sys.stdin)["id"])')
+            for f in dist/*; do
+              [ -f "$f" ] || continue
+              curl -fsS -X POST -H "Authorization: token $TOKEN" \
+                -F "attachment=@$f" "$api/releases/$id/assets?name=$(basename "$f")" >/dev/null
+            done
+          else
+            GH_TOKEN=$TOKEN gh release create "$tag" --title "$tag" --generate-notes dist/*
+          fi
