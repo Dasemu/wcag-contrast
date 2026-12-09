@@ -1,7 +1,7 @@
 schema = 2
 id = "io.github.dasemu.wcag-contrast"
 name = "WCAG contrast"
-version = "0.1.0"
+version = "1.0.0"
 license = "MIT OR Apache-2.0"
 source = "https://github.com/Dasemu/wcag-contrast"
 summary = "Check the contrast of selected text against what is behind it, with WCAG 2.x AA and AAA results"
